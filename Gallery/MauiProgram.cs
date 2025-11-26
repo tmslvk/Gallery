@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Gallery.Services;
+using Microsoft.Extensions.Logging;
 
 namespace Gallery
 {
@@ -17,6 +18,8 @@ namespace Gallery
 
 #if DEBUG
     		builder.Logging.AddDebug();
+            builder.Services.AddSingleton<UnsplashService>();
+            builder.Services.AddSingleton<FavoritesService>();
 #endif
 
             return builder.Build();

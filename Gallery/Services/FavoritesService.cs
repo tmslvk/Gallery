@@ -1,28 +1,58 @@
 ﻿using Gallery.Models;
-using System;
+using Microsoft.Maui.Storage;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace Gallery.Services
 {
     public class FavoritesService
     {
-        private const string key = "photos";
-        public List<FavoritePhoto> LoadFavorites()
+        private const string Key = "photos";
+
+        public List<string> LoadFavorites()
         {
-            var json = Preferences.Get(key, string.Empty);
-            return string.IsNullOrEmpty(json)
-                ? new List<FavoritePhoto>()
-                : JsonSerializer.Deserialize<List<FavoritePhoto>>(json);
+            var json = Preferences.Get(Key, string.Empty);
+
+            if (string.IsNullOrEmpty(json))
+                return new List<string>();
+
+            try
+            {
+                var list = JsonSerializer.Deserialize<List<FavoritePhoto>>(json);
+                return list?.Select(f => f.Id).ToList() ?? new List<string>();
+            }
+            catch
+            {
+                return new List<string>();
+            }
         }
 
-        public void SaveFavorites(List<FavoritePhoto> list)
+        public void AddFavorite(UnsplashPhoto photo)
         {
+            var favorites = LoadFavorites();
+            if (!favorites.Contains(photo.Id))
+            {
+                favorites.Add(photo.Id);
+                SaveFavorites(favorites);
+            }
+        }
+
+        public void RemoveFavorite(UnsplashPhoto photo)
+        {
+            var favorites = LoadFavorites();
+            if (favorites.Contains(photo.Id))
+            {
+                favorites.Remove(photo.Id);
+                SaveFavorites(favorites);
+            }
+        }
+
+        public void SaveFavorites(List<string> favorites)
+        {
+            var list = favorites.Select(id => new FavoritePhoto { Id = id }).ToList();
             var json = JsonSerializer.Serialize(list);
-            Preferences.Set(key, json);
+            Preferences.Set(Key, json);
         }
     }
 }

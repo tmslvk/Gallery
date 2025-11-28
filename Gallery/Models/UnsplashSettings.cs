@@ -11,4 +11,9 @@ namespace Gallery.Models
         public string AccessKey { get; set; }
         public string SecretKey { get; set; }
     }
+
+    public class AppSettings
+    {
+        public UnsplashSettings Unsplash { get; set; }
+    }
 }

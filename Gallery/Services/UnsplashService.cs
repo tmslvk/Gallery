@@ -1,4 +1,5 @@
 ﻿using Gallery.Models;
+using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -6,38 +7,64 @@ namespace Gallery.Services
 {
     public class UnsplashService
     {
-        private const string baseUrl = "https://api.unsplash.com/photos";
+        private const string BaseUrl = "https://api.unsplash.com/photos";
         private readonly HttpClient _http;
-        private readonly string _apiKey;
+        private string _apiKey = "";
 
         public UnsplashService(HttpClient http)
         {
-            this._http = http;
+            _http = http;
+        }
 
-            var settings = LoadSettingsAsync().Result;
+        public async Task InitializeAsync()
+        {
+            var settings = await LoadSettingsAsync();
             _apiKey = settings.AccessKey;
+
+            if (string.IsNullOrWhiteSpace(_apiKey))
+                throw new InvalidOperationException("Unsplash AccessKey is missing.");
+
+            _http.DefaultRequestHeaders.Clear();
+            _http.DefaultRequestHeaders.Add("Accept-Version", "v1");
             _http.DefaultRequestHeaders.Add("Authorization", $"Client-ID {_apiKey}");
         }
 
         private async Task<UnsplashSettings> LoadSettingsAsync()
         {
             using var stream = await FileSystem.OpenAppPackageFileAsync("appsettings.json");
-            var json = await new StreamReader(stream).ReadToEndAsync();
+            using var reader = new StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
 
-            using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement.GetProperty("Unsplash");
+            Debug.WriteLine("Loaded appsettings.json:");
+            Debug.WriteLine(json);
 
-            return new UnsplashSettings
-            {
-                AccessKey = root.GetProperty("AccessKey").ToString(),
-                SecretKey = root.GetProperty("SecretKey").ToString()
-            };
+            var settings = JsonSerializer.Deserialize<AppSettings>(json,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            if (settings?.Unsplash == null)
+                throw new InvalidOperationException("Invalid appsettings.json: missing Unsplash section.");
+
+            return settings.Unsplash;
         }
 
-        public async Task<List<UnsplashPhoto>> Get(int page, int photosCount = 30)
+        public async Task<List<UnsplashPhoto>> Get(int page, int count = 30)
         {
-            var url = $"https://api.unsplash.com/photos?page={page}&per_page={photosCount}";
-            return await _http.GetFromJsonAsync<List<UnsplashPhoto>>(url) ?? new List<UnsplashPhoto>();
+            var url = $"{BaseUrl}?page={page}&per_page={count}";
+
+            Debug.WriteLine($"GET {url}");
+
+            var response = await _http.GetAsync(url);
+            var raw = await response.Content.ReadAsStringAsync();
+
+            Debug.WriteLine($"Status: {response.StatusCode}");
+            Debug.WriteLine(raw);
+
+            response.EnsureSuccessStatusCode();
+
+            var result = JsonSerializer.Deserialize<List<UnsplashPhoto>>(raw,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            return result ?? new List<UnsplashPhoto>();
         }
     }
 }

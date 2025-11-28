@@ -8,7 +8,7 @@ namespace Gallery.Models
 {
     public class FavoritePhoto
     {
-        public int Id { get; set; } 
+        public string Id { get; set; } 
         public string PhotoUrl { get; set; }
     }
 }

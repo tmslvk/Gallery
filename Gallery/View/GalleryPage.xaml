@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Gallery.View.GalleryPage"
+             Title="Gallery"
+             x:Name="MainPage">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout>
+
+                <Label Text="Favorites"
+                       FontSize="Large"
+                       Margin="10,10,10,0"/>
+
+                <CollectionView ItemsSource="{Binding FavoritePhotos}"
+                                SelectionMode="None"
+                                ItemsLayout="VerticalGrid, 3">
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame Padding="5"
+                                   Margin="5"
+                                   HasShadow="True"
+                                   CornerRadius="8"
+                                   BackgroundColor="LightGray">
+
+                                <Image Source="{Binding Urls.Thumb}"
+                                       Aspect="AspectFill"
+                                       HeightRequest="200">
+
+                                    <Image.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={x:Reference MainPage}, Path=OnPhotoTappedCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Image.GestureRecognizers>
+
+                                </Image>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+
+                </CollectionView>
+
+
+                <Label Text="All Photos"
+                       FontSize="Large"
+                       Margin="10,10,10,0"/>
+
+                <CollectionView ItemsSource="{Binding Photos}"
+                                SelectionMode="None"
+                                ItemsLayout="VerticalGrid, 3">
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame Padding="5"
+                                   Margin="5"
+                                   HasShadow="True"
+                                   CornerRadius="8"
+                                   BackgroundColor="LightGray">
+
+                                <Image Source="{Binding Urls.Thumb}"
+                                       Aspect="AspectFill"
+                                       HeightRequest="200">
+
+                                    <Image.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={x:Reference MainPage}, Path=OnPhotoTappedCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Image.GestureRecognizers>
+
+                                </Image>
+
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+
+                </CollectionView>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="1"
+        Margin="10"
+        Text="Загрузить больше"
+        Clicked="OnLoadMoreButtonClicked"
+        IsVisible="True" />
+
+
+    </Grid>
+
+</ContentPage>

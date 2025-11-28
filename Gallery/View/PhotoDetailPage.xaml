@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Gallery.View.PhotoDetailPage"
+             Title="Photo Detail"
+             xmlns:converter="clr-namespace:Gallery.Converter">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converter:BoolToFavoriteTextConverter x:Key="BoolToFavoriteTextConverter"/>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16">
+            <!-- Отображаем изображение -->
+            <Image Aspect="AspectFit"
+                   HeightRequest="350"
+                   Source="{Binding Photo.Urls.Regular}" />
+
+            <!-- Описание фотографии -->
+            <Label Text="{Binding Photo.Description}" 
+                   FontSize="Medium"
+                   Margin="0,10" />
+
+            <!-- Имя пользователя -->
+            <Label Text="{Binding Photo.User.Username}"
+                   FontSize="Small"
+                   TextColor="Gray"/>
+
+            <!-- Кнопка "Любимое" -->
+            <Button Text="{Binding IsFavorite, Converter={StaticResource BoolToFavoriteTextConverter}}"
+                    Command="{Binding ToggleFavoriteCommand}" 
+                    CommandParameter="{Binding Photo}" 
+                    HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

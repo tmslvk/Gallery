@@ -21,8 +21,6 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<FavoritesService>();
         builder.Services.AddSingleton<GalleryViewModel>();
-        builder.Services.AddTransient<PhotoDetailViewModel>();
-        Preferences.Clear();
 #if DEBUG
         builder.Logging.AddDebug();
 #endif

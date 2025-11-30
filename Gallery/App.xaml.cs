@@ -7,7 +7,7 @@ namespace Gallery;
 
 public partial class App : Application
 {
-    private readonly IServiceProvider _services;
+    public static IServiceProvider _services { get; private set; }
 
     public App(IServiceProvider services)
     {

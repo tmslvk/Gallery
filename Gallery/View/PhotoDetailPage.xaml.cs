@@ -1,11 +1,22 @@
+using Gallery.Models;
+
 namespace Gallery.View
 {
-    public partial class PhotoDetailPage : ContentPage
+    public partial class PhotoDetailPage : ContentPage, IQueryAttributable
     {
-        public PhotoDetailPage(PhotoDetailViewModel vm)
+        public PhotoDetailViewModel ViewModel { get; private set; }
+
+        public PhotoDetailPage()
         {
             InitializeComponent();
-            BindingContext = vm;
+        }
+
+        public void ApplyQueryAttributes(IDictionary<string, object> query)
+        {
+            var photo = query["Photo"] as UnsplashPhoto;
+
+            ViewModel = new PhotoDetailViewModel(photo, App._services.GetService<GalleryViewModel>());
+            BindingContext = ViewModel;
         }
     }
 }

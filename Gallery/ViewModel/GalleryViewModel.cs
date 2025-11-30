@@ -59,10 +59,10 @@ public class GalleryViewModel : INotifyPropertyChanged
     {
         if (photo == null) return;
 
-        var vm = new PhotoDetailViewModel(photo, this);
-        var page = new PhotoDetailPage(vm);
-
-        await Shell.Current.Navigation.PushAsync(page);
+        await Shell.Current.GoToAsync(nameof(PhotoDetailPage), true, new Dictionary<string, object>
+    {
+        { "Photo", photo }
+    });
     }
 
     public async Task LoadPhotos()
